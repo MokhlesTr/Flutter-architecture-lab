@@ -1,273 +1,204 @@
 import 'dart:ui';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:poly_flutter/screens/detail_screen.dart';
 
-class BasicsScreen extends StatelessWidget {
+class BasicsScreen extends StatefulWidget {
   const BasicsScreen({super.key});
+
+  @override
+  State<BasicsScreen> createState() => _BasicsScreenState();
+}
+
+class _BasicsScreenState extends State<BasicsScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 4),
+      vsync: this,
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F2F5),
+      backgroundColor: const Color(0xFF0F172A), // Modern Deep Slate
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
         slivers: [
-          _buildSliverAppBar(context),
+          _buildCreativeHeader(context),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.fromLTRB(24, 30, 24, 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _Header(
-                    title: "Welcome to Flutter basics",
-                    subtitle: "A React Native Dev's Guide",
+                  _fadeSlideIn(
+                    delay: 0,
+                    child: const _Header(
+                      title: "Evolution of UI",
+                      subtitle: "Proving Flutter's superiority over RN Expo",
+                    ),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 40),
                   
-                  // Category: Lists
-                  _CategoryTitle(title: "FlatList -> ListView", icon: Icons.list),
-                  _buildScrollableTile(
+                  // Section 1: Custom Paint (Low-level rendering)
+                  _fadeSlideIn(
+                    delay: 0.1,
+                    child: const _CategoryTitle(title: "Direct Graphics Engine", icon: Icons.brush_rounded),
+                  ),
+                  _buildInteractiveCard(
                     context,
-                    title: "Vertical ListView",
-                    subtitle: "Click to see code",
+                    id: "canvas",
+                    title: "The Skia/Impeller Canvas",
+                    subtitle: "Zero-bridge 60Hz Custom Drawing",
+                    example: Container(
+                      height: 140,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.black26,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, child) {
+                          return CustomPaint(
+                            painter: _CreativePainter(animationValue: _controller.value),
+                            child: const Center(
+                              child: Text(
+                                "NATIVE CANVAS",
+                                style: TextStyle(
+                                  color: Colors.white54,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 3,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    code: '''
+// In React Native Expo, custom painting requires
+// a bridge to Native or a heavy JS library.
+// Flutter's CustomPainter talks directly to Skia/Impeller.
+
+class MyPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..shader = orbitGradient.createShader(rect)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    
+    // Draw complex math-based shapes effortlessly
+    for (int i=0; i<10; i++) {
+        canvas.drawCircle(center, radius + i*10, paint);
+    }
+  }
+}''',
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  // Section 2: Hero Animations (Shared Elements)
+                  _fadeSlideIn(
+                    delay: 0.2,
+                    child: const _CategoryTitle(title: "Shared Element Transitions", icon: Icons.auto_awesome_motion),
+                  ),
+                  _buildInteractiveCard(
+                    context,
+                    id: "hero",
+                    title: "Seamless Hero",
+                    subtitle: "Zero-config cross-screen transitions",
+                    example: Center(
+                      child: Hero(
+                        tag: "hero_demo_box",
+                        child: Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Colors.cyanAccent, Colors.blueAccent],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.cyanAccent.withOpacity(0.3),
+                                blurRadius: 20,
+                                spreadRadius: -5,
+                              )
+                            ],
+                          ),
+                          child: const Icon(Icons.rocket_launch, color: Colors.white, size: 40),
+                        ),
+                      ),
+                    ),
+                    code: '''
+// React Native needs complex "Shared Element" 
+// libraries to achieve flickering-free transitions.
+// In Flutter, it's a first-class citizen.
+
+Hero(
+  tag: "my_unique_tag",
+  child: MyWidget(), // Transitioned automatically
+)''',
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  // Section 3: Slivers & Stretching
+                  _fadeSlideIn(
+                    delay: 0.3,
+                    child: const _CategoryTitle(title: "Adaptive Slivers", icon: Icons.view_sidebar_rounded),
+                  ),
+                  _buildInteractiveCard(
+                    context,
+                    id: "slivers",
+                    title: "Elastic Headers",
+                    subtitle: "Physics-based stretch effects",
                     example: Container(
                       height: 100,
-                      child: ListView.builder(
-                        itemCount: 5,
-                        itemBuilder: (context, index) {
-                          return ListTile(
-                            leading: CircleAvatar(child: Text("${index + 1}")),
-                            title: Text("Item ${index + 1}"),
-                          );
-                        },
-                      ),
-                    ),
-                    code: '''
-ListView.builder(
-  itemCount: 5,
-  itemBuilder: (context, index) {
-    return ListTile(
-      leading: CircleAvatar(child: Text("\${index + 1}")),
-      title: Text("Item \${index + 1}"),
-    );
-  },
-)'''
-                  ),
-                  
-                  _buildScrollableTile(
-                    context,
-                    title: "Horizontal ListView",
-                    subtitle: "Click to see code",
-                    example: Container(
-                      height: 60,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: 10,
-                        itemBuilder: (context, index) {
-                          return Container(
-                            margin: const EdgeInsets.only(right: 10),
-                            width: 60,
-                            decoration: BoxDecoration(
-                              color: Colors.blueAccent.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(child: Text("#\$index")),
-                          );
-                        },
-                      ),
-                    ),
-                    code: '''
-ListView.builder(
-  scrollDirection: Axis.horizontal,
-  itemCount: 10,
-  itemBuilder: (context, index) {
-    return Container(
-      width: 60,
-      margin: const EdgeInsets.only(right: 10),
-      color: Colors.blue[100],
-      child: Center(child: Text("#\$index")),
-    );
-  },
-)'''
-                  ),
-                  
-                  const SizedBox(height: 30),
-                  
-                  // Category: UI Elements
-                  _CategoryTitle(title: "Buttons & Text", icon: Icons.smart_button),
-                  _buildScrollableTile(
-                    context,
-                    title: "Buttons & Typography",
-                    subtitle: "Elevated, Text, and Outlined",
-                    example: Column(
-                      children: [
-                        ElevatedButton(onPressed: () {}, child: const Text("Elevated Button")),
-                        const SizedBox(height: 10),
-                        OutlinedButton(onPressed: () {}, child: const Text("Outlined Button")),
-                        const SizedBox(height: 10),
-                        TextButton(onPressed: () {}, child: const Text("Text Button")),
-                      ],
-                    ),
-                    code: '''
-Column(
-  children: [
-    ElevatedButton(
-      onPressed: () {}, 
-      child: Text("Elevated Button")
-    ),
-    OutlinedButton(
-      onPressed: () {}, 
-      child: Text("Outlined Button")
-    ),
-    TextButton(
-      onPressed: () {}, 
-      child: Text("Text Button")
-    ),
-  ],
-)'''
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  // Category: Styles
-                  _CategoryTitle(title: "Cards, Shadows & Blur", icon: Icons.style),
-                  _buildScrollableTile(
-                    context,
-                    title: "Premium Card",
-                    subtitle: "Shadows, Radius and Padding",
-                    example: Container(
-                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Colors.white.withOpacity(0.05),
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 20,
-                            spreadRadius: 2,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                        border: Border.all(color: Colors.white.withOpacity(0.1)),
                       ),
-                      child: const Column(
-                        children: [
-                          Icon(Icons.auto_awesome, color: Colors.amber, size: 40),
-                          SizedBox(height: 10),
-                          Text("Golden Card", style: TextStyle(fontWeight: FontWeight.bold)),
-                        ],
+                      child: const Center(
+                        child: Text(
+                          "PULL TO STRETCH HEADER",
+                          style: TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                     code: '''
-Container(
-  padding: EdgeInsets.all(20),
-  decoration: BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(20),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withOpacity(0.1),
-        blurRadius: 20,
-        spreadRadius: 2,
-        offset: Offset(0, 10),
-      ),
-    ],
-  ),
-  child: Column(
-    children: [
-      Icon(Icons.auto_awesome, color: Colors.amber),
-      Text("Golden Card"),
-    ],
-  ),
-)'''
-                  ),
+// This whole screen uses a CustomScrollView with
+// SliverAppBar(stretch: true).
+// This is notoriously difficult to synchronize
+// in RN for complex layouts with 60fps performance.
 
-                  _buildScrollableTile(
-                    context,
-                    title: "Glassmorphism / Blur",
-                    subtitle: "BackdropFilter example",
-                    example: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          height: 100,
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(colors: [Colors.orange, Colors.purple]),
-                          ),
-                        ),
-                        ClipRect(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(15),
-                                border: Border.all(color: Colors.white.withOpacity(0.3)),
-                              ),
-                              child: const Text(
-                                "Blurred Text",
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    code: '''
-Stack(
-  children: [
-    // Background gradient
-    Container(height: 100, decoration: BoxDecoration(gradient: ...)),
-    
-    // Blur layer
-    ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-        child: Container(
-          padding: EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Text("Blurred Text"),
-        ),
-      ),
+CustomScrollView(
+  physics: BouncingScrollPhysics(),
+  slivers: [
+    SliverAppBar(
+      stretch: true,
+      onStretchTrigger: () async { ... },
     ),
   ],
-)'''
+)''',
                   ),
-
-                  const SizedBox(height: 30),
-
-                  // Category: Icons
-                  _CategoryTitle(title: "Icons", icon: Icons.category),
-                  _buildScrollableTile(
-                    context,
-                    title: "Standard Icons",
-                    subtitle: "Size, Color and Variations",
-                    example: const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Icon(Icons.favorite, color: Colors.red, size: 30),
-                        Icon(Icons.star, color: Colors.amber, size: 30),
-                        Icon(Icons.settings, color: Colors.blueGrey, size: 30),
-                        Icon(Icons.camera_alt, color: Colors.blue, size: 30),
-                      ],
-                    ),
-                    code: '''
-Row(
-  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  children: [
-    Icon(Icons.favorite, color: Colors.red, size: 30),
-    Icon(Icons.star, color: Colors.amber, size: 30),
-    Icon(Icons.settings, color: Colors.blueGrey, size: 30),
-    Icon(Icons.camera_alt, color: Colors.blue, size: 30),
-  ],
-)'''
-                  ),
-
-                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -277,35 +208,116 @@ Row(
     );
   }
 
-  Widget _buildSliverAppBar(BuildContext context) {
+  Widget _buildCreativeHeader(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 200.0,
-      floating: false,
+      expandedHeight: 320.0,
+      stretch: true,
       pinned: true,
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFF0F172A),
       elevation: 0,
       flexibleSpace: FlexibleSpaceBar(
-        background: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF6200EE), Color(0xFF03DAC6)],
-            ),
+        stretchModes: const [
+          StretchMode.zoomBackground,
+          StretchMode.blurBackground,
+          StretchMode.fadeTitle,
+        ],
+        centerTitle: true,
+        title: Text(
+          "FLUTTER PRO",
+          style: TextStyle(
+            color: Colors.white.withOpacity(0.9),
+            fontWeight: FontWeight.w900,
+            letterSpacing: 4,
+            fontSize: 16,
           ),
-          child: const Center(
-            child: Icon(
-              Icons.flutter_dash,
-              size: 80,
-              color: Colors.white,
+        ),
+        background: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Background Base
+            Container(color: const Color(0xFF0F172A)),
+            
+            // Animated Particles / Shapes (Custom Paint Background)
+            CustomPaint(painter: _HeaderPainter(animation: _controller)),
+
+            // Glassmorphism Overlay
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 120,
+              child: ClipRRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          const Color(0xFF0F172A).withOpacity(0.8),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
+            
+            // Central Logo with Hero
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 30),
+                  Hero(
+                    tag: "main_logo",
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.blueAccent.withOpacity(0.3),
+                            blurRadius: 40,
+                            spreadRadius: 10,
+                          )
+                        ],
+                        border: Border.all(color: Colors.blueAccent.withOpacity(0.5), width: 1.5),
+                      ),
+                      child: const Icon(Icons.flutter_dash_outlined, size: 70, color: Colors.blueAccent),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildScrollableTile(BuildContext context, {
+  Widget _fadeSlideIn({required double delay, required Widget child}) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 800),
+      curve: Interval(delay, 1.0, curve: Curves.easeOutCubic),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 40 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
+  Widget _buildInteractiveCard(BuildContext context, {
+    required String id,
     required String title,
     required String subtitle,
     required Widget example,
@@ -313,70 +325,92 @@ Row(
   }) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DetailScreen(
-              title: title,
-              example: example,
-              code: code,
-            ),
+        Navigator.of(context).push(
+          PageRouteBuilder(
+            transitionDuration: const Duration(milliseconds: 700),
+            reverseTransitionDuration: const Duration(milliseconds: 500),
+            pageBuilder: (context, animation, secondaryAnimation) {
+              return FadeTransition(
+                opacity: animation,
+                child: DetailScreen(id: id, title: title, example: example, code: code),
+              );
+            },
           ),
         );
       },
       child: Container(
-        margin: const EdgeInsets.only(top: 15),
+        margin: const EdgeInsets.only(top: 20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white),
+          color: const Color(0xFF1E293B),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: Colors.white.withOpacity(0.05)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: Colors.black.withOpacity(0.3),
+              blurRadius: 30,
+              offset: const Offset(0, 15),
             ),
           ],
         ),
-        padding: const EdgeInsets.all(20),
+        clipBehavior: Clip.antiAlias,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A1A),
-                      ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.white.withOpacity(0.4),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                  ),
+                  Container(
+                    height: 48,
+                    width: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.blueAccent.withOpacity(0.1),
+                      shape: BoxShape.circle,
                     ),
-                  ],
-                ),
-                const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
-              ],
+                    child: const Icon(Icons.chevron_right_rounded, color: Colors.blueAccent),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 15),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(24),
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8F9FB),
-                borderRadius: BorderRadius.circular(16),
+                color: Colors.black12,
+                borderRadius: BorderRadius.circular(24),
               ),
-              child: IgnorePointer(child: example), // Preview only
+              child: IgnorePointer(
+                child: id == "hero" 
+                  ? example 
+                  : Hero(
+                      tag: "example_$id",
+                      child: example,
+                    ),
+              ),
             ),
           ],
         ),
@@ -399,10 +433,10 @@ class _Header extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF000000),
-            letterSpacing: -0.5,
+            fontSize: 32,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -1,
           ),
         ),
         const SizedBox(height: 8),
@@ -410,8 +444,8 @@ class _Header extends StatelessWidget {
           subtitle,
           style: TextStyle(
             fontSize: 16,
-            color: Colors.grey[600],
-            letterSpacing: 0.2,
+            color: Colors.white.withOpacity(0.5),
+            fontWeight: FontWeight.w400,
           ),
         ),
       ],
@@ -427,23 +461,79 @@ class _CategoryTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: Colors.blueAccent),
-          const SizedBox(width: 8),
-          Text(
-            title.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
-              color: Colors.blueAccent,
-            ),
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: Colors.blueAccent),
+        const SizedBox(width: 8),
+        Text(
+          title.toUpperCase(),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2,
+            color: Colors.blueAccent,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+// Custom Painters for the "RN Expo" proof
+
+class _CreativePainter extends CustomPainter {
+  final double animationValue;
+  _CreativePainter({required this.animationValue});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    for (var i = 0; i < 12; i++) {
+      final hue = (i * 30.0 + (animationValue * 360)) % 360;
+      paint.color = HSVColor.fromAHSV(1.0, hue, 0.8, 1.0).toColor().withOpacity(0.3);
+      
+      final radius = 10.0 + (i * 12);
+      final rotation = animationValue * math.pi * 2 + (i * 0.2);
+      
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(rotation);
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset.zero, width: radius, height: radius),
+        paint,
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+class _HeaderPainter extends CustomPainter {
+  final Animation<double> animation;
+  _HeaderPainter({required this.animation}) : super(repaint: animation);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.blueAccent.withOpacity(0.05);
+    final random = math.Random(42);
+    
+    for (int i = 0; i < 20; i++) {
+      final x = random.nextDouble() * size.width;
+      final y = random.nextDouble() * size.height;
+      final radius = random.nextDouble() * 100 + 50;
+      final speed = random.nextDouble() * 2 + 1;
+      
+      final offset = math.sin(animation.value * math.pi * 2 * speed) * 20;
+      canvas.drawCircle(Offset(x, y + offset), radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
